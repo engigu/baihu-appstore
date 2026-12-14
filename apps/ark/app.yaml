@@ -64,34 +64,65 @@ setup:
           try { fs.unlinkSync(targetPath); } catch(e){}
           tryDownload(index + 1);
         };
-        const fetchUrl = (reqUrl) => {
+        const fetchUrl = (reqUrl, depth = 0) => {
+          if (isHandled) return;
+          if (depth > 5) {
+            next();
+            return;
+          }
           const client = reqUrl.startsWith('https') ? require('https') : require('http');
-          const file = fs.createWriteStream(targetPath);
-          const req = client.get(reqUrl, (res) => {
-            if (res.statusCode === 301 || res.statusCode === 302) {
-              file.close();
+          const req = client.get(reqUrl, { headers: { 'User-Agent': 'BaihuApp-Downloader' } }, (res) => {
+            if (isHandled) {
+              res.resume();
+              return;
+            }
+            if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+              res.resume();
+              req.setTimeout(0);
               const redirectUrl = new URL(res.headers.location, reqUrl).href;
-              fetchUrl(redirectUrl);
-            } else if (res.statusCode === 200) {
+              fetchUrl(redirectUrl, depth + 1);
+              return;
+            }
+            if (res.statusCode === 200) {
+              const file = fs.createWriteStream(targetPath);
               res.pipe(file);
               file.on('finish', () => {
-                file.close();
-                if (!isWin) { try { fs.chmodSync(targetPath, 0o755); } catch(e){} }
-                console.log('>> Ark Release 二进制下载就绪:', targetName);
+                file.close(() => {
+                  req.setTimeout(0);
+                  if (isHandled) return;
+                  try {
+                    if (fs.statSync(targetPath).size < 102400) {
+                      next();
+                      return;
+                    }
+                  } catch (e) {
+                    next();
+                    return;
+                  }
+                  isHandled = true;
+                  if (!isWin) { try { fs.chmodSync(targetPath, 0o755); } catch(e){} }
+                  console.log('>> Ark Release 二进制下载就绪:', targetName);
+                  process.exit(0);
+                });
+              });
+              file.on('error', () => {
+                req.setTimeout(0);
+                file.close(() => next());
               });
             } else {
-              file.close();
+              res.resume();
+              req.setTimeout(0);
               next();
             }
           });
-          req.setTimeout(10000, () => {
+          req.setTimeout(15000, () => {
+            if (isHandled) return;
             console.warn('>> [超时] 当前加速节点响应卡顿，自动切换下一个镜像源...');
             req.destroy();
-            file.close();
             next();
           });
           req.on('error', () => {
-            file.close();
+            req.setTimeout(0);
             next();
           });
         };
