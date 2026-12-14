@@ -7,6 +7,7 @@ on:
       - dev
     paths:
       - 'apps/**'
+      - 'web/**'
       - 'build-all.py'
       - 'requirements.txt'
       - '.github/workflows/build-apps.yml'
@@ -16,6 +17,7 @@ on:
       - dev
     paths:
       - 'apps/**'
+      - 'web/**'
       - 'build-all.py'
       - 'requirements.txt'
       - '.github/workflows/build-apps.yml'
@@ -185,6 +187,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref_name == 'main'
         run: |
           mkdir -p _site
+          cp -r web/* _site/
           cp apps.json _site/
           mkdir -p _site/apps
           cp -r apps/* _site/apps/ 2>/dev/null || true

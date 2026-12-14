@@ -61,7 +61,7 @@ sources:
     branch: "master"
     path: ""
     single_file: false
-    proxy: "ghproxy"
+    proxy: "none"
     target_path: "main"
 
 # ------------------------------------------------------------------------------

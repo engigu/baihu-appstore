@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>白虎应用商店 - Baihu AppStore</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --muted: #f4f4f5;
+      --border: #e4e4e7;
+      --text: #09090b;
+      --text-muted: #71717a;
+      --primary: #18181b;
+      --primary-fg: #fafafa;
+      --accent: #10b981;
+      --amber: #f59e0b;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html.dark {
+      --bg: #09090b;
+      --card: #111114;
+      --muted: #18181b;
+      --border: #27272a;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --primary: #fafafa;
+      --primary-fg: #09090b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px; flex-shrink: 0;
+    }
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 34px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--card); cursor: pointer;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:hover { background: var(--muted); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.9; background: var(--primary); }
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 6px; }
+
+    .panel-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 12px; border-radius: 8px; font-size: 12px;
+      border: 1px solid var(--border); background: var(--card); cursor: pointer;
+    }
+    .panel-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--text-muted); }
+    .panel-dot.active { background: var(--accent); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin: 20px 0 16px;
+    }
+    .categories { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cat-btn {
+      height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border); background: var(--card); color: var(--text-muted); cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    .search-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .input {
+      height: 34px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); font-size: 13px;
+      outline: none; transition: border-color 0.15s;
+    }
+    .input:focus { border-color: var(--text); }
+    .search-input { width: 240px; }
+    .select {
+      height: 34px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); font-size: 12px;
+      outline: none; cursor: pointer;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+      padding-bottom: 48px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .card:hover {
+      border-color: color-mix(in srgb, var(--text) 35%, var(--border));
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-head { display: flex; align-items: flex-start; gap: 12px; }
+    .app-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0; font-weight: 700; font-size: 16px;
+    }
+    .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .app-meta { min-width: 0; flex: 1; }
+    .app-title {
+      font-size: 15px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .app-title:hover { text-decoration: underline; }
+    .app-sub {
+      display: flex; align-items: center; gap: 6px; margin-top: 2px;
+      font-size: 12px; font-family: var(--mono); color: var(--text-muted);
+    }
+    .badge {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+      font-size: 11px; border: 1px solid var(--border); background: var(--muted);
+      color: var(--text-muted); white-space: nowrap;
+    }
+    .app-desc {
+      font-size: 13px; color: var(--text-muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-height: 38px;
+    }
+    .card-stats {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-muted);
+    }
+    .card-actions { display: flex; gap: 8px; }
+    .card-actions .btn-primary { flex: 1; }
+
+    .empty-box {
+      border: 1px dashed var(--border); border-radius: var(--radius);
+      padding: 60px 20px; text-align: center; color: var(--text-muted); font-size: 14px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 720px; max-height: 86vh;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal-sm { max-width: 460px; }
+    .modal-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-body { padding: 20px; overflow-y: auto; space-y: 16px; }
+    .modal-footer {
+      padding: 14px 20px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+    }
+
+    .section { margin-bottom: 18px; }
+    .section:last-child { margin-bottom: 0; }
+    .section-title { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .copy-row {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--muted); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 8px 6px 12px; margin-bottom: 8px;
+    }
+    .copy-code {
+      flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    pre.yaml-box {
+      background: #09090b; color: #e4e4e7; border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 12px;
+      overflow-x: auto; max-height: 300px; white-space: pre;
+    }
+
+    .list-item {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 6px; font-size: 12px;
+    }
+    .list-item-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+    .list-item-sub { color: var(--text-muted); margin-top: 2px; font-size: 11px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 100;
+      background: var(--primary); color: var(--primary-fg);
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0; transform: translateY(10px); transition: all 0.2s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .search-input { width: 100%; }
+      .search-group { width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon">白</div>
+        <div>
+          <div class="brand-title">白虎应用商店</div>
+          <div class="brand-sub" id="meta-bar">
+            <span>Baihu AppStore</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="panel-pill" id="btn-panel-config" type="button" title="配置白虎面板地址，用于一键跳转安装">
+          <span class="panel-dot" id="panel-dot"></span>
+          <span id="panel-label">配置面板地址</span>
+        </button>
+        <button class="btn" id="btn-theme" type="button">切换主题</button>
+        <a class="btn" href="https://github.com/engigu/baihu-appstore" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="categories" id="categories"></div>
+      <div class="search-group">
+        <select class="select" id="mirror-select" title="选择生成的应用链接源">
+          <option value="pages">GitHub Pages 源</option>
+          <option value="raw">GitHub Raw 源</option>
+          <option value="jsdelivr">jsDelivr CDN 源</option>
+        </select>
+        <input class="input search-input" id="search-input" type="search" placeholder="搜索应用名称、ID、作者..." />
+      </div>
+    </div>
+
+    <div id="app-list">
+      <div class="empty-box">正在加载应用索引...</div>
+    </div>
+  </main>
+
+  <!-- 应用详情弹窗 -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="detail-title">应用详情</div>
+          <div style="font-size: 12px; color: var(--text-muted);" id="detail-sub"></div>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="closeDetailModal()">关闭</button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+      <div class="modal-footer" id="detail-footer"></div>
+    </div>
+  </div>
+
+  <!-- 面板地址配置弹窗 -->
+  <div class="modal-backdrop" id="panel-modal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">配置我的白虎面板地址</div>
+        <button class="btn btn-sm" type="button" onclick="closePanelModal()">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="section">
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
+            配置后，点击「安装到白虎」将直接跳转到你面板的应用安装页并自动填入清单地址（仅保存在当前浏览器本地）。
+          </p>
+          <input class="input" style="width: 100%; font-family: var(--mono);" id="panel-url-input" placeholder="例如 https://baihu.example.com 或 http://127.0.0.1:8052" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" type="button" onclick="clearPanelUrl()">清除</button>
+        <button class="btn btn-primary" type="button" onclick="savePanelUrl()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STATS_BASE = 'https://baihu-appstore-stats.qwapi.eu.org';
+    const PANEL_URL_KEY = 'baihu_panel_url';
+    const MIRROR_KEY = 'baihu_store_mirror';
+    const THEME_KEY = 'baihu_store_theme';
+
+    let allApps = [];
+    let buildMeta = {};
+    let statsData = { downloads: {}, pv: {} };
+    let currentCategory = '全部';
+    let searchKeyword = '';
+    let pendingInstallApp = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getPanelUrl() {
+      return (localStorage.getItem(PANEL_URL_KEY) || '').trim().replace(/\/+$/, '');
+    }
+
+    function updatePanelPill() {
+      const url = getPanelUrl();
+      const dot = document.getElementById('panel-dot');
+      const label = document.getElementById('panel-label');
+      if (url) {
+        dot.classList.add('active');
+        try {
+          label.textContent = new URL(url).host;
+        } catch {
+          label.textContent = url;
+        }
+      } else {
+        dot.classList.remove('active');
+        label.textContent = '配置面板地址';
+      }
+    }
+
+    function getAppYamlUrl(app) {
+      const mirror = document.getElementById('mirror-select').value;
+      const relPath = app.manifest_path || `apps/${app.app_dir || app.id}/app.yaml`;
+      if (mirror === 'pages') {
+        return `https://engigu.github.io/baihu-appstore/${relPath}`;
+      }
+      if (mirror === 'jsdelivr') {
+        return `https://fastly.jsdelivr.net/gh/engigu/baihu-appstore@main/${relPath}`;
+      }
+      return app.manifest_url || `https://raw.githubusercontent.com/engigu/baihu-appstore/main/${relPath}`;
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg || '已复制到剪贴板');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg || '已复制到剪贴板');
+      }
+    }
+
+    function reportTelemetry(url) {
+      try {
+        fetch(url, { mode: 'no-cors', keepalive: true }).catch(() => {});
+      } catch {}
+    }
+
+    function installToPanel(app) {
+      reportTelemetry(`${STATS_BASE}/count?app=${encodeURIComponent(app.id)}`);
+      const panelUrl = getPanelUrl();
+      if (!panelUrl) {
+        pendingInstallApp = app;
+        openPanelModal();
+        return;
+      }
+      const yamlUrl = getAppYamlUrl(app);
+      const target = `${panelUrl}/apps?apply_url=${encodeURIComponent(yamlUrl)}`;
+      window.open(target, '_blank', 'noopener');
+    }
+
+    function openPanelModal() {
+      document.getElementById('panel-url-input').value = getPanelUrl();
+      document.getElementById('panel-modal').classList.add('open');
+    }
+
+    function closePanelModal() {
+      pendingInstallApp = null;
+      document.getElementById('panel-modal').classList.remove('open');
+    }
+
+    function savePanelUrl() {
+      const val = document.getElementById('panel-url-input').value.trim().replace(/\/+$/, '');
+      if (val && !/^https?:\/\//i.test(val)) {
+        showToast('请输入以 http:// 或 https:// 开头的面板地址');
+        return;
+      }
+      if (val) {
+        localStorage.setItem(PANEL_URL_KEY, val);
+        showToast('面板地址已保存');
+      } else {
+        localStorage.removeItem(PANEL_URL_KEY);
+      }
+      updatePanelPill();
+      const nextApp = pendingInstallApp;
+      closePanelModal();
+      if (nextApp && val) {
+        installToPanel(nextApp);
+      }
+    }
+
+    function clearPanelUrl() {
+      localStorage.removeItem(PANEL_URL_KEY);
+      updatePanelPill();
+      closePanelModal();
+      showToast('已清除面板地址');
+    }
+
+    function openDetailModal(appId) {
+      const app = allApps.find(a => a.id === appId);
+      if (!app) return;
+
+      const yamlUrl = getAppYamlUrl(app);
+      const cliCmd = `baihu app apply ${yamlUrl}`;
+
+      document.getElementById('detail-title').textContent = `${app.name} (v${app.version})`;
+      document.getElementById('detail-sub').textContent = `${app.id} • ${app.author || '社区贡献'} • ${app.category || '未分类'}`;
+
+      const envsHtml = (app.env_schema || []).length > 0
+        ? app.env_schema.map(e => `
+          <div class="list-item">
+            <div class="list-item-head">
+              <span>${escapeHtml(e.label || e.key)} <code style="font-family:var(--mono);font-weight:400;">(${escapeHtml(e.key)})</code></span>
+              <span class="badge">${e.required ? '必填' : '可选'}</span>
+            </div>
+            ${e.description ? `<div class="list-item-sub">${escapeHtml(e.description)}</div>` : ''}
+          </div>
+        `).join('')
+        : '<div style="font-size:12px;color:var(--text-muted);">无需额外环境变量</div>';
+
+      const scenariosHtml = (app.scenarios || []).length > 0
+        ? app.scenarios.map(s => `
+          <div class="list-item">
+            <div class="list-item-head">
+              <span>${escapeHtml(s.name)} <code style="font-family:var(--mono);font-weight:400;">(${escapeHtml(s.id)})</code></span>
+              ${s.default ? '<span class="badge">默认</span>' : ''}
+            </div>
+            ${s.description ? `<div class="list-item-sub">${escapeHtml(s.description)}</div>` : ''}
+          </div>
+        `).join('')
+        : '<div style="font-size:12px;color:var(--text-muted);">仅默认单场景</div>';
+
+      document.getElementById('detail-body').innerHTML = `
+        <div class="section">
+          <div class="section-title">应用简介</div>
+          <p style="font-size:13px;">${escapeHtml(app.description || '暂无描述')}</p>
+          ${app.homepage ? `<p style="font-size:12px;margin-top:6px;"><a href="${escapeHtml(app.homepage)}" target="_blank" rel="noreferrer" style="text-decoration:underline;">项目主页 ↗</a></p>` : ''}
+        </div>
+
+        <div class="section">
+          <div class="section-title">安装地址与 CLI 命令</div>
+          <div class="copy-row">
+            <div class="copy-code" title="${escapeHtml(yamlUrl)}">${escapeHtml(yamlUrl)}</div>
+            <button class="btn btn-sm" type="button" onclick="copyText('${escapeHtml(yamlUrl)}', '已复制清单链接')">复制链接</button>
+          </div>
+          <div class="copy-row">
+            <div class="copy-code" title="${escapeHtml(cliCmd)}">${escapeHtml(cliCmd)}</div>
+            <button class="btn btn-sm" type="button" onclick="copyText('${escapeHtml(cliCmd)}', '已复制 CLI 命令')">复制命令</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">使用场景 (${(app.scenarios || []).length})</div>
+          ${scenariosHtml}
+        </div>
+
+        <div class="section">
+          <div class="section-title">环境变量契约 (${(app.env_schema || []).length})</div>
+          ${envsHtml}
+        </div>
+
+        <div class="section">
+          <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>原始 Manifest (app.yaml)</span>
+            <button class="btn btn-sm" type="button" id="btn-copy-yaml">复制 YAML</button>
+          </div>
+          <pre class="yaml-box">${escapeHtml(app.manifest_raw || '暂无 YAML 内容')}</pre>
+        </div>
+      `;
+
+      document.getElementById('btn-copy-yaml').onclick = () => copyText(app.manifest_raw || '', '已复制 YAML 清单');
+
+      document.getElementById('detail-footer').innerHTML = `
+        <button class="btn" type="button" onclick="copyText('${escapeHtml(yamlUrl)}', '已复制清单链接')">复制链接</button>
+        <button class="btn btn-primary" type="button" id="btn-detail-install">安装到白虎面板</button>
+      `;
+      document.getElementById('btn-detail-install').onclick = () => installToPanel(app);
+
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.remove('open');
+    }
+
+    function renderMetaBar() {
+      const parts = ['<span>Baihu AppStore</span>'];
+      if (allApps.length > 0) parts.push(`<span>${allApps.length} 个应用</span>`);
+      if (statsData.pv && statsData.pv.marketplace) parts.push(`<span>${statsData.pv.marketplace} 浏览</span>`);
+      if (statsData.downloads && statsData.downloads.global) parts.push(`<span>${statsData.downloads.global} 安装</span>`);
+      if (buildMeta.build_time || buildMeta.generated_at_utc8) {
+        parts.push(`<span>更新于 ${escapeHtml(buildMeta.build_time || buildMeta.generated_at_utc8)}</span>`);
+      }
+      document.getElementById('meta-bar').innerHTML = parts.join('<span>•</span>');
+    }
+
+    function renderCategories() {
+      const cats = ['全部', ...new Set(allApps.map(a => a.category).filter(Boolean))];
+      const el = document.getElementById('categories');
+      el.innerHTML = cats.map(c => `
+        <button class="cat-btn ${c === currentCategory ? 'active' : ''}" type="button" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>
+      `).join('');
+      el.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.onclick = () => {
+          currentCategory = btn.getAttribute('data-cat');
+          renderCategories();
+          renderApps();
+        };
+      });
+    }
+
+    function renderApps() {
+      const listEl = document.getElementById('app-list');
+      const q = searchKeyword.trim().toLowerCase();
+      const filtered = allApps.filter(app => {
+        if (currentCategory !== '全部' && app.category !== currentCategory) return false;
+        if (!q) return true;
+        return [app.name, app.id, app.author, app.category, app.description]
+          .some(v => v && String(v).toLowerCase().includes(q));
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty-box">没有找到匹配的应用</div>';
+        return;
+      }
+
+      listEl.innerHTML = `<div class="grid">${filtered.map(app => {
+        const downloads = statsData.downloads && statsData.downloads[app.id];
+        const firstChar = (app.name || app.id || 'A').slice(0, 1).toUpperCase();
+        const iconHtml = app.icon
+          ? `<img src="${escapeHtml(app.icon)}" alt="" onerror="this.remove();this.parentElement.textContent='${escapeHtml(firstChar)}'">`
+          : escapeHtml(firstChar);
+
+        return `
+          <div class="card">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="card-head">
+                <div class="app-icon">${iconHtml}</div>
+                <div class="app-meta">
+                  <div class="app-title" title="${escapeHtml(app.name)}" onclick="openDetailModal('${escapeHtml(app.id)}')">${escapeHtml(app.name)}</div>
+                  <div class="app-sub">
+                    <span>v${escapeHtml(app.version)}</span>
+                    ${app.category ? `<span>• ${escapeHtml(app.category)}</span>` : ''}
+                  </div>
+                </div>
+                <span class="badge">${app.tasks_count || 1} 任务</span>
+              </div>
+
+              <div class="app-desc">${escapeHtml(app.description || '暂无应用描述')}</div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="card-stats">
+                <span>@${escapeHtml(app.author || '社区贡献')}</span>
+                <span>${downloads ? `${downloads} 次安装` : `${app.scenarios_count || 1} 个场景`}</span>
+              </div>
+
+              <div class="card-actions">
+                <button class="btn btn-primary" type="button" onclick="installToPanelById('${escapeHtml(app.id)}')">安装到白虎</button>
+                <button class="btn" type="button" onclick="copyAppUrlById('${escapeHtml(app.id)}')">复制链接</button>
+                <button class="btn" type="button" onclick="openDetailModal('${escapeHtml(app.id)}')">详情</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+    }
+
+    function installToPanelById(id) {
+      const app = allApps.find(a => a.id === id);
+      if (app) installToPanel(app);
+    }
+
+    function copyAppUrlById(id) {
+      const app = allApps.find(a => a.id === id);
+      if (app) copyText(getAppYamlUrl(app), `已复制 ${app.name} 的 app.yaml 链接`);
+    }
+
+    async function loadStoreData() {
+      const candidates = [
+        './apps.json',
+        'https://fastly.jsdelivr.net/gh/engigu/baihu-appstore@main/apps.json',
+        'https://raw.githubusercontent.com/engigu/baihu-appstore/main/apps.json'
+      ];
+
+      let data = null;
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) {
+            data = await res.json();
+            break;
+          }
+        } catch {}
+      }
+
+      if (!data || !Array.isArray(data.apps)) {
+        document.getElementById('app-list').innerHTML = '<div class="empty-box">加载应用索引失败，请稍后刷新重试</div>';
+        return;
+      }
+
+      buildMeta = data;
+      allApps = data.apps;
+      renderMetaBar();
+      renderCategories();
+      renderApps();
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch(`${STATS_BASE}/stats`);
+        if (res.ok) {
+          statsData = await res.json();
+          renderMetaBar();
+          renderApps();
+        }
+      } catch {}
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+      document.getElementById('btn-theme').onclick = () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      updatePanelPill();
+
+      const savedMirror = localStorage.getItem(MIRROR_KEY);
+      const mirrorSelect = document.getElementById('mirror-select');
+      if (savedMirror) mirrorSelect.value = savedMirror;
+      mirrorSelect.onchange = () => localStorage.setItem(MIRROR_KEY, mirrorSelect.value);
+
+      document.getElementById('btn-panel-config').onclick = openPanelModal;
+      document.getElementById('search-input').oninput = (e) => {
+        searchKeyword = e.target.value;
+        renderApps();
+      };
+
+      document.getElementById('detail-modal').onclick = (e) => {
+        if (e.target.id === 'detail-modal') closeDetailModal();
+      };
+      document.getElementById('panel-modal').onclick = (e) => {
+        if (e.target.id === 'panel-modal') closePanelModal();
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          closePanelModal();
+        }
+      });
+
+      reportTelemetry(`${STATS_BASE}/pv?app=marketplace`);
+      loadStoreData();
+      loadStats();
+    });
+  </script>
+</body>
+</html>

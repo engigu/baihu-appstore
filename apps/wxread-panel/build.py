@@ -181,7 +181,7 @@ sources:
     branch: "{UPSTREAM_BRANCH}"
     path: ""
     single_file: false
-    proxy: "ghproxy"
+    proxy: "none"
     target_path: "main"
 
 # ------------------------------------------------------------------------------
